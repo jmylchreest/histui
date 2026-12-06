@@ -32,7 +32,7 @@ jobs:
   check:
     if: ${{ !inputs.source_sha || inputs.source_sha == github.workflow_sha }}
     name: Typecheck and build documentation
-    runs-on: ${{ github.event_name != 'pull_request' && inputs.backend == 'arc' && 'histui-linux' || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name != 'pull_request' && inputs.backend == 'arc' && 'lab-ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 15
     defaults:
       run:
