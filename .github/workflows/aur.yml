@@ -47,7 +47,7 @@ jobs:
             description: Notification history browser and daemon for Linux desktops
             license: MIT
             architectures: [aarch64, x86_64]
-            depends: [gtk4, libadwaita, gtk4-layer-shell, alsa-lib]
+            depends: [gtk4, libadwaita, gtk4-layer-shell, alsa-lib, libgirepository]
             provides: [histui, histuid]
             raw:
               histui-linux-{cpu}: histui
