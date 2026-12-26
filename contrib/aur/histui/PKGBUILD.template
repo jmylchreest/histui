@@ -9,6 +9,10 @@ arch=('x86_64' 'aarch64')
 license=('MIT')
 depends=('gtk4' 'libadwaita' 'gtk4-layer-shell' 'alsa-lib')
 makedepends=('go' 'git' 'util-linux')
+# The last GTK release predates the puregotk wrapper.
+if [[ $pkgver == 0.0.14 ]]; then
+    makedepends+=('gobject-introspection')
+fi
 provides=('histui' 'histuid')
 conflicts=('histui-bin')
 
@@ -30,10 +34,13 @@ build() {
         -ldflags "${_ldflags}" \
         -o histui ./cmd/histui
 
-    # histuid daemon - CGO-free; GTK4/libadwaita are runtime dependencies
-    CGO_ENABLED=0 sh scripts/puregotk/go.sh build \
-        -ldflags "${_ldflags}" \
-        -o histuid ./cmd/histuid
+    if [[ $pkgver == 0.0.14 ]]; then
+        CGO_ENABLED=1 CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS" \
+            go build -ldflags "$_ldflags" -o histuid ./cmd/histuid
+    else
+        CGO_ENABLED=0 sh scripts/puregotk/go.sh build \
+            -ldflags "$_ldflags" -o histuid ./cmd/histuid
+    fi
 
     # Shell completions - generated from the freshly built native binary
     # so they always match the code being packaged.

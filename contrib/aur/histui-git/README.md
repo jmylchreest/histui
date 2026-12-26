@@ -4,8 +4,8 @@ Development package tracking upstream `main`. The canonical PKGBUILD lives here;
 `.SRCINFO` is generated using `makepkg --printsrcinfo`. Copy both files to the
 AUR repository when publishing manually.
 
-The dedicated GitHub workflow uses the existing `AUR_KEY` secret and publishes
-recipe changes after they merge to main, or on manual dispatch from main.
+The Arch packages workflow uses the existing `AUR_KEY` secret and publishes
+recipe changes after they merge to main. Manual dispatch previews Git recipes.
 Ordinary source commits do not need AUR commits: makepkg fetches current main
 and calculates `pkgver()` at build time. Do not submit version-only AUR updates.
 

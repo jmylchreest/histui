@@ -1,0 +1,81 @@
+name: Arch packages
+on:
+  workflow_call:
+    inputs:
+      release-tag:
+        type: string
+        required: true
+    secrets:
+      AUR_KEY:
+        required: false
+  pull_request:
+    paths:
+      - 'contrib/aur/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable release tag
+        required: true
+        type: string
+      publish:
+        description: Publish the stable packages from this tag
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['contrib/aur/**', '.github/workflows/aur.yml', 'LICENSE']
+
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
+    permissions:
+      contents: read
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    with:
+      config: &recipes |
+        packages:
+          histui-bin:
+            description: Notification history browser and daemon for Linux desktops
+            license: MIT
+            architectures: [aarch64, x86_64]
+            depends: [gtk4, libadwaita, gtk4-layer-shell, alsa-lib]
+            provides: [histui, histuid]
+            raw:
+              histui-linux-{cpu}: histui
+              histuid-linux-{cpu}: histuid
+            downloads:
+              histuid.service: usr/lib/systemd/user/histuid.service
+              histuid-monitor.service: usr/lib/systemd/user/histuid-monitor.service
+              repo/LICENSE: usr/share/licenses/histui-bin/LICENSE
+              repo/docs/static/examples/histuid.toml: usr/share/doc/histui/histuid.toml.example
+              histui.bash: usr/share/bash-completion/completions/histui
+              _histui: usr/share/zsh/site-functions/_histui
+              histui.fish: usr/share/fish/vendor_completions.d/histui.fish
+      packages: histui histui-bin histui-git
+      tag: ${{ inputs.tag || 'v0.0.14' }}
+  stable:
+    if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    with:
+      config: *recipes
+      packages: histui histui-bin
+      tag: ${{ inputs.release-tag || inputs.tag }}
+      publish: true
+      extra-recipes: histui-git
+    secrets:
+      aur_key: ${{ secrets.AUR_KEY }}
+  vcs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    with:
+      packages: histui-git
+      publish: true
+    secrets:
+      aur_key: ${{ secrets.AUR_KEY }}
