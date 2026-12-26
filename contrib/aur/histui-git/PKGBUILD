@@ -15,13 +15,18 @@ source=("histui::git+https://github.com/jmylchreest/histui.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
-    cd "${srcdir}/histui"
-    # Only release tags: development tags must not make versions go backwards.
-    local _version
-    if _version=$(git describe --tags --long --match 'v[0-9]*' --exclude '*-*' 2>/dev/null); then
-        printf '%s\n' "${_version#v}" | sed 's/-\([0-9]*\)-g/.r\1.g/'
+    cd "${srcdir}/histui" || return 1
+    local desc count
+    if desc=$(git describe --tags --long --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' --exclude '*+*' 2>/dev/null); then
+        [[ $desc =~ ^v([0-9]+)[.]([0-9]+)[.]([0-9]+)-([0-9]+)-g[0-9a-f]+$ ]] || return 1
+        count=${BASH_REMATCH[4]}
+        if (( count == 0 )); then
+            printf '%s.%s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"
+        else
+            printf '%s.%s.%sdev%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "$((BASH_REMATCH[3] + 1))" "$count"
+        fi
     else
-        printf '0.r%s.g%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+        printf '0.0.1dev%s\n' "$(git rev-list --count HEAD)"
     fi
 }
 
