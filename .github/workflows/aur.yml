@@ -14,6 +14,11 @@ on:
       - '.github/workflows/**'
   workflow_dispatch:
     inputs:
+      validate:
+        description: Validation depth for non-publishing previews
+        type: choice
+        options: [metadata, build, full]
+        default: metadata
       tag:
         description: Existing stable release tag
         required: true
@@ -33,15 +38,18 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@5e48ba12bfd26401db53cb1abd49aca7ebccc515 # v1.1.0
     with:
+      validate: ${{ inputs.validate || 'metadata' }}
       config: &recipes |
         packages:
           histui-bin:
+            # Revise the released binary dependency list only for v0.0.14.
+            pkgrel: ${{ (inputs.release-tag || inputs.tag || 'v0.0.14') == 'v0.0.14' && 2 || 1 }}
             description: Notification history browser and daemon for Linux desktops
             license: MIT
             architectures: [aarch64, x86_64]
-            depends: [gtk4, libadwaita, gtk4-layer-shell, alsa-lib]
+            depends: [gtk4, libadwaita, gtk4-layer-shell, alsa-lib, libgirepository]
             provides: [histui, histuid]
             raw:
               histui-linux-{cpu}: histui
@@ -60,7 +68,7 @@ jobs:
     if: inputs.release-tag != '' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     permissions:
       contents: write
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@5e48ba12bfd26401db53cb1abd49aca7ebccc515 # v1.1.0
     with:
       config: *recipes
       packages: histui histui-bin
@@ -73,7 +81,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@b84b86cc2fabed53a24692d7ef4dc52edb685221 # v1.0.0
+    uses: jmylchreest/gha/.github/workflows/aur.yml@5e48ba12bfd26401db53cb1abd49aca7ebccc515 # v1.1.0
     with:
       packages: histui-git
       publish: true
