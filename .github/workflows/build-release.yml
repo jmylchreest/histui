@@ -327,12 +327,13 @@ jobs:
     needs: [prepare, release]
     if: needs.prepare.outputs.is_release == 'true'
     permissions:
-      contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@d0b073dd993b21674dfc673e76d98ed2131a96d9
+      contents: write
+    uses: jmylchreest/gha/.github/workflows/aur.yml@6a37f7851f5db405b9619c22e28ffa700ea405b0
     with:
       packages: histui histui-bin
       tag: ${{ github.ref_name }}
       publish: true
+      extra-recipes: histui-git
     secrets:
       aur_key: ${{ secrets.AUR_KEY }}
 

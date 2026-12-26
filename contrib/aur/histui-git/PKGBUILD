@@ -2,7 +2,7 @@
 pkgname=histui-git
 pkgver=0.0.15dev42
 pkgrel=1
-pkgdesc="Notification history browser and daemon for Linux desktops (latest Git main)"
+pkgdesc='Notification history browser and daemon for Linux desktops'
 arch=('x86_64' 'aarch64')
 url="https://github.com/jmylchreest/histui"
 license=('MIT')

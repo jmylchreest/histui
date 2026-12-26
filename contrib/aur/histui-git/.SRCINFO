@@ -1,5 +1,5 @@
 pkgbase = histui-git
-	pkgdesc = Notification history browser and daemon for Linux desktops (latest Git main)
+	pkgdesc = Notification history browser and daemon for Linux desktops
 	pkgver = 0.0.15dev42
 	pkgrel = 1
 	url = https://github.com/jmylchreest/histui
