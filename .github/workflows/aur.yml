@@ -25,7 +25,7 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@d94c78e59088474081882a40273000530b35b246
+    uses: jmylchreest/gha/.github/workflows/aur.yml@d0b073dd993b21674dfc673e76d98ed2131a96d9
     with:
       packages: histui histui-bin histui-git
       tag: ${{ inputs.tag || 'v0.0.14' }}
@@ -33,7 +33,7 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@d94c78e59088474081882a40273000530b35b246
+    uses: jmylchreest/gha/.github/workflows/aur.yml@d0b073dd993b21674dfc673e76d98ed2131a96d9
     with:
       packages: histui histui-bin
       tag: ${{ inputs.tag || github.ref_name }}
@@ -44,7 +44,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
-    uses: jmylchreest/gha/.github/workflows/aur.yml@d94c78e59088474081882a40273000530b35b246
+    uses: jmylchreest/gha/.github/workflows/aur.yml@d0b073dd993b21674dfc673e76d98ed2131a96d9
     with:
       packages: histui-git
       publish: true
